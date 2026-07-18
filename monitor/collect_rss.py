@@ -38,7 +38,7 @@ def entry_to_raw(entry, feed_url: str, now: datetime) -> dict:
         "text": getattr(entry, "summary", "") or "",
         "url": getattr(entry, "link", "") or "",
         "published_raw": getattr(entry, "published", "") or getattr(entry, "updated", "") or "",
-        "published_at_utc": published.isoformat() if published else "",
+        "published_at_utc": published.isoformat() if published else "",  # derived helper for normalize stage
         "collected_at": now.isoformat(),
         "feed_url": feed_url,
     }
@@ -55,13 +55,17 @@ def collect_rss(cfg: Config, out_dir: str = "data/raw", now: datetime | None = N
             print(f"[rss] WARN failed to parse {feed_url}: {exc}")
             continue
         for entry in parsed.entries:
-            dt = _entry_dt(entry)
-            if dt is not None and dt.timestamp() < cutoff:
+            try:
+                dt = _entry_dt(entry)
+                if dt is not None and dt.timestamp() < cutoff:
+                    continue
+                blob = f"{(getattr(entry, 'title', '') or '')} {(getattr(entry, 'summary', '') or '')}"
+                if not matches_keywords(blob, cfg.keywords):
+                    continue
+                rows.append(entry_to_raw(entry, feed_url, now))
+            except Exception as exc:  # one bad entry must not abort the run
+                print(f"[rss] WARN failed to process entry from {feed_url}: {exc}")
                 continue
-            blob = f"{getattr(entry, 'title', '')} {getattr(entry, 'summary', '')}"
-            if not matches_keywords(blob, cfg.keywords):
-                continue
-            rows.append(entry_to_raw(entry, feed_url, now))
 
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"rss_{now:%Y-%m-%d}.jsonl")

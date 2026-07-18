@@ -1,0 +1,21 @@
+brand: "Нова пошта"
+keywords: ["Нова пошта", "Nova Poshta", "новапошта", "НП", "Нової пошти", "Новою поштою"]
+since_days: 7
+
+rss:
+  feeds:
+    - "https://www.pravda.com.ua/rss/"
+    - "https://www.epravda.com.ua/rss/"
+    - "https://nv.ua/ukr/rss/all.xml"
+    - "https://tsn.ua/rss"
+    - "https://www.unian.ua/rss"
+
+telegram:
+  channels:
+    - "novaposhta"
+
+dedup:
+  similarity_threshold: 0.8
+
+sentiment:
+  backend: "local"

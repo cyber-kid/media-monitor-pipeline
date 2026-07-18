@@ -49,7 +49,15 @@ files:
 python -m monitor.cli collect      # or: normalize | dedup | sentiment | eval | report
 ```
 
-Run the tests with `make test` (`python -m pytest -q`).
+Run the tests with `make test` (`python -m pytest -q`). Use `make clean` to clear
+`data/` and `cache/` before a fresh run — `normalize` globs all of `data/raw/*.jsonl`, so a
+re-run on a new day (or after a topic switch) should start clean to avoid mixing old and new dumps.
+
+**Reproducibility of the committed artifacts.** `reports/report.html` and `eval/agreement.json`
+are a **snapshot** of the live Зеленський run (2026-07-18). A fresh `make run` collects *new* live
+data whose content-hash `id`s won't match the committed `eval/gold.csv`, so the eval stage will
+report "skipped" until you regenerate and re-label a gold set. The committed snapshot is the graded
+artifact; the code reproduces the *process*, not the exact same day's news.
 
 **Sentiment backend.** The default backend is a local HuggingFace model (offline, reproducible).
 An LLM backend is also implemented behind the same interface and is selectable with **no code
@@ -117,10 +125,11 @@ e.g. two outlets running the near-identical line *"Прем'єр-міністр 
 (this run produced 15 such **merged** clusters — e.g. a size-4 cluster of one Telegram channel
 reposting the same Kabmin-reshuffle item four times). *Across* source types (a news article and a
 Telegram post about the same story) the design **links them with a shared `cluster_id` but does not
-treat them as duplicates of each other** — each platform stays its own mention. The observable flag
-is `cluster_link_type()` → `single` / `merged` / `linked`. In *this* run no cross-source pair cleared
-the threshold (RSS summaries and Telegram phrasing differed too much), so there were 0 `linked`
-clusters; the linking behavior is covered by the unit test
+treat them as duplicates of each other** — each platform stays its own mention. A helper
+`cluster_link_type()` classifies each cluster as `single` / `merged` / `linked` (used in tests and
+ad-hoc analysis rather than surfaced in the report). In *this* run no cross-source pair cleared the
+threshold (RSS summaries and Telegram phrasing differed too much), so there were 0 `linked` clusters;
+the linking behavior is covered by the unit test
 `tests/test_dedup.py::test_cross_source_pair_is_linked_not_merged`.
 
 **Known limitation — connected-components chaining.** Naive transitive clustering can drift (A≈B,

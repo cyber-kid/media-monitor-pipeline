@@ -5,8 +5,10 @@ import json
 import math
 import os
 import random
+import warnings
 
 from sklearn.metrics import cohen_kappa_score, confusion_matrix
+from sklearn.exceptions import UndefinedMetricWarning
 
 from monitor.models import read_records
 
@@ -52,7 +54,11 @@ def agreement(gold_csv: str, scored_path: str) -> dict:
     if n == 0:
         raise ValueError("no labeled gold rows matched scored records")
     acc = sum(g == p for g, p in zip(gold, pred)) / n
-    kappa = float(cohen_kappa_score(gold, pred, labels=LABELS))
+    # cohen_kappa is undefined (nan) when gold and pred share only one label; we
+    # deliberately map that to 0.0, so silence sklearn's warning for that case.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UndefinedMetricWarning)
+        kappa = float(cohen_kappa_score(gold, pred, labels=LABELS))
     kappa = 0.0 if math.isnan(kappa) else kappa
     cm = confusion_matrix(gold, pred, labels=LABELS).tolist()
     return {

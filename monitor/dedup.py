@@ -73,6 +73,7 @@ def cluster(records: list[Record], threshold: float) -> list[Record]:
         comps.setdefault(uf.find(i), []).append(i)
 
     # chaining guard: keep only members similar to the component representative
+    exact_pair_set = set(exact_pairs(records))
     final_clusters: list[list[int]] = []
     for members in comps.values():
         if len(members) == 1:
@@ -83,7 +84,7 @@ def cluster(records: list[Record], threshold: float) -> list[Record]:
         for m in members:
             if m == rep:
                 continue
-            exact = (min(m, rep), max(m, rep)) in set(exact_pairs(records))
+            exact = (min(m, rep), max(m, rep)) in exact_pair_set
             if exact or (sims is not None and sims[m, rep] >= threshold):
                 kept.append(m)
             else:

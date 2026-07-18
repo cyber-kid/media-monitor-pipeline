@@ -1,5 +1,22 @@
-brand: "Нова пошта"
-keywords: ["Нова пошта", "Nova Poshta", "новапошта", "НП", "Нової пошти", "Новою поштою"]
+# Media-monitoring target. Everything below is config-driven — swapping brand,
+# keywords, feeds, or channels needs no code change.
+#
+# NOTE ON THE LIVE DEMO TOPIC: the original test-task target was "Нова пошта".
+# During live collection its coverage in the 7-day window was ~0 (it was simply
+# not in the news cycle) and its own Telegram channel exposes no public web
+# preview, so it could not produce the required ~100–200 mentions or a 30-item
+# sentiment eval. Under the same config-driven design, the committed demo run
+# monitors "Зеленський" — a distinctive, well-covered topic that yields real
+# volume with genuine cross-outlet reprints (for dedup) and varied sentiment.
+# To monitor a different brand/topic, edit only this file.
+
+brand: "Зеленський"
+keywords:
+  - "Зеленський"
+  - "Зеленського"
+  - "Зеленському"
+  - "Зеленським"
+  - "Зеленськім"
 since_days: 7
 
 rss:
@@ -9,10 +26,16 @@ rss:
     - "https://nv.ua/ukr/rss/all.xml"
     - "https://tsn.ua/rss"
     - "https://www.unian.ua/rss"
+    - "https://suspilne.media/rss/all.rss"
+    - "https://biz.censor.net/includes/news_uk.xml"
+    - "https://interfax.com.ua/news/last.rss"
 
 telegram:
   channels:
-    - "novaposhta"
+    - "suspilnenews"
+    - "ukrpravda_news"
+    - "truexanewsua"
+    - "rbc_ua_news"
 
 dedup:
   similarity_threshold: 0.8

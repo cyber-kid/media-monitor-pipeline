@@ -22,7 +22,10 @@ def parse_tg_page(html: str, channel: str) -> list[dict]:
         data_post = msg.get("data-post", "")
         if "/" not in data_post:
             continue
-        message_id = int(data_post.split("/")[-1])
+        last = data_post.split("/")[-1]
+        if not last.isdigit():
+            continue
+        message_id = int(last)
         text_el = msg.select_one(".tgme_widget_message_text")
         text = text_el.get_text(" ", strip=True) if text_el else ""
         time_el = msg.select_one("time")
@@ -47,16 +50,17 @@ def oldest_message_id(posts: list[dict]) -> int | None:
     return min((p["message_id"] for p in posts), default=None)
 
 
-def _cache_path(cache_dir: str, channel: str, before: int | None) -> str:
-    key = f"{channel}_{before or 'latest'}"
+def _cache_path(cache_dir: str, channel: str, day: str, before: int | None) -> str:
+    key = f"{channel}_{day}_{before or 'latest'}"
     return os.path.join(cache_dir, hashlib.sha256(key.encode()).hexdigest() + ".html")
 
 
-def _fetch_page(channel: str, before: int | None, cache_dir: str) -> str:
+def _fetch_page(channel: str, before: int | None, cache_dir: str, day: str) -> str:
     os.makedirs(cache_dir, exist_ok=True)
-    cache_file = _cache_path(cache_dir, channel, before)
+    cache_file = _cache_path(cache_dir, channel, day, before)
     if os.path.exists(cache_file):
-        return open(cache_file, "r", encoding="utf-8").read()
+        with open(cache_file, "r", encoding="utf-8") as f:
+            return f.read()
     url = f"https://t.me/s/{channel}"
     params = {"before": before} if before else None
     resp = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=30)
@@ -70,6 +74,7 @@ def _fetch_page(channel: str, before: int | None, cache_dir: str) -> str:
 def collect_telegram(cfg: Config, out_dir: str = "data/raw",
                      cache_dir: str = "cache/telegram", now: datetime | None = None) -> list[str]:
     now = now or datetime.now(timezone.utc)
+    day = f"{now:%Y-%m-%d}"
     cutoff = now.timestamp() - cfg.since_days * 86400
     written: list[str] = []
     os.makedirs(out_dir, exist_ok=True)
@@ -79,7 +84,7 @@ def collect_telegram(cfg: Config, out_dir: str = "data/raw",
         before: int | None = None
         for _ in range(50):  # hard page cap safety net
             try:
-                html = _fetch_page(channel, before, cache_dir)
+                html = _fetch_page(channel, before, cache_dir, day)
             except Exception as exc:
                 print(f"[tg] WARN fetch failed {channel} before={before}: {exc}")
                 break

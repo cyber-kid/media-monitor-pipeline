@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Media Monitor — Зеленський</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem; color: #1a1a1a; }
+  h1 { margin-bottom: 0; } .sub { color: #666; margin-top: .2rem; }
+  .cards { display: flex; gap: 1rem; margin: 1.5rem 0; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.5rem; }
+  .card .n { font-size: 2rem; font-weight: 700; }
+  .bar { height: 14px; background: #4a7; display: inline-block; border-radius: 3px; }
+  .bar.neg { background: #d55; } .bar.neu { background: #bbb; } .bar.pos { background: #4a7; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 2rem; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #eee; vertical-align: top; }
+  section { margin-bottom: 2rem; } .note { color: #666; font-size: .9rem; }
+</style>
+</head>
+<body>
+  <h1>Media Monitor — Зеленський</h1>
+  <p class="sub">Total mentions vs. unique stories, per-cluster sentiment, and top spread.</p>
+
+  <div class="cards">
+    <div class="card"><div class="n">251</div><div>total mentions</div></div>
+    <div class="card"><div class="n">232</div><div>unique stories (clusters)</div></div>
+  </div>
+
+  <section>
+    <h2>Mentions by day</h2>
+    <table><tr><th>Day</th><th>Count</th><th></th></tr>
+    
+      <tr><td>2026-07-11</td><td>4</td>
+      <td><span class="bar" style="width: 48px"></span></td></tr>
+    
+      <tr><td>2026-07-12</td><td>25</td>
+      <td><span class="bar" style="width: 300px"></span></td></tr>
+    
+      <tr><td>2026-07-13</td><td>26</td>
+      <td><span class="bar" style="width: 312px"></span></td></tr>
+    
+      <tr><td>2026-07-14</td><td>10</td>
+      <td><span class="bar" style="width: 120px"></span></td></tr>
+    
+      <tr><td>2026-07-15</td><td>35</td>
+      <td><span class="bar" style="width: 420px"></span></td></tr>
+    
+      <tr><td>2026-07-16</td><td>53</td>
+      <td><span class="bar" style="width: 636px"></span></td></tr>
+    
+      <tr><td>2026-07-17</td><td>33</td>
+      <td><span class="bar" style="width: 396px"></span></td></tr>
+    
+      <tr><td>2026-07-18</td><td>34</td>
+      <td><span class="bar" style="width: 408px"></span></td></tr>
+    
+    </table>
+  </section>
+
+  <section>
+    <h2>Mentions by source</h2>
+    <table><tr><th>Source</th><th>Count</th></tr>
+    <tr><td>news</td><td>25</td></tr><tr><td>telegram</td><td>226</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Sentiment distribution</h2>
+    <p class="note">Primary chart is <strong>per cluster</strong> (one story = one vote), so reprints don't skew it. Raw per-mention counts shown alongside.</p>
+    <table>
+      <tr><th>Label</th><th>Per cluster</th><th>Raw (per mention)</th></tr>
+      
+      <tr>
+        <td>positive</td>
+        <td><span class="bar pos"
+             style="width: 192px"></span> 12</td>
+        <td>17</td>
+      </tr>
+      
+      <tr>
+        <td>neutral</td>
+        <td><span class="bar neu"
+             style="width: 3328px"></span> 208</td>
+        <td>220</td>
+      </tr>
+      
+      <tr>
+        <td>negative</td>
+        <td><span class="bar neg"
+             style="width: 192px"></span> 12</td>
+        <td>14</td>
+      </tr>
+      
+    </table>
+  </section>
+
+  <section>
+    <h2>Top 5 most notable (by cluster spread)</h2>
+    <table><tr><th>Spread</th><th>Source</th><th>Sentiment</th><th>Text</th></tr>
+    
+      <tr><td>4</td><td>telegram</td><td>positive</td>
+      <td><a href="https://t.me/truexanewsua/140826">❗️ ❗️ Свириденко отримає іншу посаду, потрібне оновлення Кабінету Міністрів, – Зеленський на зустрічі з прем&#39;єркою. ▪️ «Я вдячний Юлії за чітку, стабільну і ефективну роботу на посаді Премʼєр-міністра, за роки результативної роботи в команд</a></td></tr>
+    
+      <tr><td>3</td><td>telegram</td><td>neutral</td>
+      <td><a href="https://t.me/suspilnenews/71561">Михайло Федоров дає брифінг для медіа на тлі протестів у Києві та інших містах України проти рішення Зеленського не виносити його кандидатуру повторно на посаду міністра оборони. Транслюємо його заяви наживо: https://www.youtube.com/watch?v</a></td></tr>
+    
+      <tr><td>3</td><td>telegram</td><td>positive</td>
+      <td><a href="https://t.me/truexanewsua/141024">❗️ ❗️ Доручив Євгенію Хмарі виконувати обовʼязки міністра оборони, – Зеленський. «Після того як необхідні юридичні процедури будуть дотримані, буду звертатись до парламентарів за підтримкою Євгенія Хмари на посаду міністра оборони України. </a></td></tr>
+    
+      <tr><td>2</td><td>news</td><td>neutral</td>
+      <td><a href="https://suspilne.media/1358320-tusk-vidreaguvav-na-risenna-zelenskogo-sodo-ukrainsko-polskih-vidnosin/">Прем’єр-міністр Польщі Дональд Туск привітав рішення президента Володимира Зеленського щодо українсько-польських відносин, зокрема щодо історичних питань</a></td></tr>
+    
+      <tr><td>2</td><td>telegram</td><td>neutral</td>
+      <td><a href="https://t.me/rbc_ua_news/198116">❗️ Зеленський замінить низку послів Президент не дав чіткої відповіді, чи буде заміна посла США, але натякнув, що &#34;диму без вогню не буває&#34;. &#34;У нас є кілька посольств. Ми проговоримо зараз із паном Кислицею і, безумовно, з міністром закордо</a></td></tr>
+    
+    </table>
+  </section>
+
+  <section>
+    <h2>Sentiment evaluation</h2>
+    
+      <p>Classifier vs. 30 hand-labeled gold mentions:
+         <strong>67%</strong> agreement,
+         Cohen's κ = <strong>0.50</strong>.</p>
+    
+  </section>
+</body>
+</html>

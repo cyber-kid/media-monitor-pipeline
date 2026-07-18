@@ -1,0 +1,39 @@
+{
+  "n": 30,
+  "accuracy": 0.6666666666666666,
+  "cohen_kappa": 0.5,
+  "labels": [
+    "positive",
+    "neutral",
+    "negative"
+  ],
+  "confusion": {
+    "rows_gold": [
+      "positive",
+      "neutral",
+      "negative"
+    ],
+    "cols_pred": [
+      "positive",
+      "neutral",
+      "negative"
+    ],
+    "matrix": [
+      [
+        6,
+        0,
+        4
+      ],
+      [
+        4,
+        9,
+        1
+      ],
+      [
+        0,
+        1,
+        5
+      ]
+    ]
+  }
+}

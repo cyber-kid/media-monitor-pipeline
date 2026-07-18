@@ -33,6 +33,7 @@
       <td><span class="bar" style="width: {{ row.count * 12 }}px"></span></td></tr>
     {% endfor %}
     </table>
+    {% if undated_mentions %}<p class="note">{{ undated_mentions }} mention(s) without a timestamp are excluded from the daily breakdown.</p>{% endif %}
   </section>
 
   <section>

@@ -69,7 +69,9 @@ def score(cfg: Config, in_path: str = "data/processed/deduped.jsonl",
         r.sentiment = label
         r.sentiment_score = conf
         r.sentiment_model = backend.name
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    d = os.path.dirname(out_path)
+    if d:
+        os.makedirs(d, exist_ok=True)
     write_jsonl(out_path, records)
     print(f"[sentiment] scored {len(records)} records with {backend.name} -> {out_path}")
     return out_path

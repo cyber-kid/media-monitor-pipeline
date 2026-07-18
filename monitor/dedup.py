@@ -114,7 +114,9 @@ def dedup(cfg: Config, in_path: str = "data/processed/normalized.jsonl",
           out_path: str = "data/processed/deduped.jsonl") -> str:
     records = read_records(in_path)
     annotated = cluster(records, cfg.similarity_threshold)
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    d = os.path.dirname(out_path)
+    if d:
+        os.makedirs(d, exist_ok=True)
     write_jsonl(out_path, annotated)
     n_clusters = len({r.cluster_id for r in annotated})
     print(f"[dedup] {len(annotated)} records -> {n_clusters} clusters -> {out_path}")

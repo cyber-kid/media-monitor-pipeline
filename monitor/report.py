@@ -4,7 +4,6 @@ import json
 import os
 from collections import Counter
 
-import pandas as pd
 from jinja2 import Environment, FileSystemLoader
 
 from monitor.config import Config
@@ -14,6 +13,12 @@ LABELS = ["positive", "neutral", "negative"]
 _TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "templates")
 
 
+def _safe_url(url: str) -> str:
+    if (url or "").lower().startswith(("http://", "https://")):
+        return url
+    return ""
+
+
 def build_context(records: list[Record], brand: str, agreement: dict | None = None) -> dict:
     total = len(records)
     reps = [r for r in records if r.is_representative]
@@ -21,6 +26,7 @@ def build_context(records: list[Record], brand: str, agreement: dict | None = No
 
     by_day = Counter((r.published_at or "")[:10] for r in records if r.published_at)
     by_source = Counter(r.source_type for r in records)
+    undated_mentions = sum(1 for r in records if not r.published_at)
 
     per_cluster = Counter(r.sentiment for r in reps if r.sentiment in LABELS)
     raw = Counter(r.sentiment for r in records if r.sentiment in LABELS)
@@ -32,11 +38,12 @@ def build_context(records: list[Record], brand: str, agreement: dict | None = No
         "total_mentions": total,
         "unique_stories": unique_stories,
         "by_day": [{"day": d, "count": c} for d, c in sorted(by_day.items())],
+        "undated_mentions": undated_mentions,
         "by_source": [{"source": s, "count": c} for s, c in sorted(by_source.items())],
         "sentiment_per_cluster": {l: per_cluster.get(l, 0) for l in LABELS},
         "sentiment_raw": {l: raw.get(l, 0) for l in LABELS},
         "top5": [{"text": r.text[:240], "cluster_size": r.cluster_size,
-                  "source_type": r.source_type, "sentiment": r.sentiment, "url": r.url}
+                  "source_type": r.source_type, "sentiment": r.sentiment, "url": _safe_url(r.url)}
                  for r in top5],
         "agreement": agreement,
     }

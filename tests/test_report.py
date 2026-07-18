@@ -34,6 +34,27 @@ def test_build_context_counts_and_per_cluster_sentiment():
     assert ctx["top5"][0]["cluster_size"] == 2  # highest-spread first
 
 
+def test_build_context_reports_undated_mentions():
+    recs = [
+        _r(cluster_id="c0", cluster_size=1, is_representative=True, sentiment="neutral",
+           source_type="news", text="dated story", published_at="2026-07-16T07:00:00+00:00"),
+        _r(cluster_id="c1", cluster_size=1, is_representative=True, sentiment="neutral",
+           source_type="news", text="undated story", published_at=""),
+    ]
+    ctx = build_context(recs, brand="Нова пошта")
+    assert ctx["undated_mentions"] == 1
+    assert sum(row["count"] for row in ctx["by_day"]) == 1
+
+
+def test_build_context_strips_javascript_url_from_top5():
+    recs = [
+        _r(cluster_id="c0", cluster_size=5, is_representative=True, sentiment="neutral",
+           source_type="news", text="malicious link story", url="javascript:alert(1)"),
+    ]
+    ctx = build_context(recs, brand="Нова пошта")
+    assert ctx["top5"][0]["url"] == ""
+
+
 def test_render_report_escapes_scraped_content(tmp_path):
     """Test that render_report properly escapes HTML/script injection in scraped content and brand config."""
     cfg = Config(

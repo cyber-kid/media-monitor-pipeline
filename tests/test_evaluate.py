@@ -35,6 +35,25 @@ def test_agreement_computes_accuracy_and_kappa(tmp_path):
     assert "cohen_kappa" in res and "confusion" in res
 
 
+def test_agreement_kappa_is_finite_when_only_one_label_present(tmp_path):
+    import math
+    scored = tmp_path / "scored.jsonl"
+    write_jsonl(str(scored), [
+        Record(id="1", text="a", sentiment="neutral"),
+        Record(id="2", text="b", sentiment="neutral"),
+        Record(id="3", text="c", sentiment="neutral"),
+    ])
+    gold = tmp_path / "gold.csv"
+    with open(gold, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["id", "text", "gold_label"])
+        w.writeheader()
+        for i in ["1", "2", "3"]:
+            w.writerow({"id": i, "text": "x", "gold_label": "neutral"})
+    res = agreement(str(gold), str(scored))
+    assert not math.isnan(res["cohen_kappa"])
+    assert res["cohen_kappa"] == 0.0
+
+
 def test_make_gold_template_is_stratified_across_predictions(tmp_path):
     from monitor.models import Record, write_jsonl
     import csv as _csv

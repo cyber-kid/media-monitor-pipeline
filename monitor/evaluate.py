@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import random
 
@@ -40,17 +41,19 @@ def make_gold_template(scored_path: str, out_csv: str, n: int = 30, seed: int = 
 def agreement(gold_csv: str, scored_path: str) -> dict:
     pred_by_id = {r.id: r.sentiment for r in read_records(scored_path)}
     gold, pred = [], []
-    for row in csv.DictReader(open(gold_csv, encoding="utf-8")):
-        label = (row.get("gold_label") or "").strip()
-        rid = row["id"]
-        if label in LABELS and rid in pred_by_id:
-            gold.append(label)
-            pred.append(pred_by_id[rid])
+    with open(gold_csv, encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            label = (row.get("gold_label") or "").strip()
+            rid = row["id"]
+            if label in LABELS and rid in pred_by_id:
+                gold.append(label)
+                pred.append(pred_by_id[rid])
     n = len(gold)
     if n == 0:
         raise ValueError("no labeled gold rows matched scored records")
     acc = sum(g == p for g, p in zip(gold, pred)) / n
     kappa = float(cohen_kappa_score(gold, pred, labels=LABELS))
+    kappa = 0.0 if math.isnan(kappa) else kappa
     cm = confusion_matrix(gold, pred, labels=LABELS).tolist()
     return {
         "n": n,

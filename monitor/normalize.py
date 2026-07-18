@@ -31,7 +31,7 @@ def _to_utc_iso(value: str) -> str:
     try:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
-        return value
+        return ""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).isoformat()
@@ -63,7 +63,9 @@ def normalize(raw_dir: str = "data/raw",
     for path in sorted(glob.glob(os.path.join(raw_dir, "*.jsonl"))):
         for raw in read_jsonl(path):
             records.append(raw_to_record(raw))
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    d = os.path.dirname(out_path)
+    if d:
+        os.makedirs(d, exist_ok=True)
     write_jsonl(out_path, records)
     print(f"[normalize] wrote {len(records)} records -> {out_path}")
     return out_path

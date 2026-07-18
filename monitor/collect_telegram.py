@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 from monitor.config import Config
 from monitor.models import write_jsonl
+from monitor.textnorm import matches_keywords
 
 USER_AGENT = "media-monitor/1.0 (+https://example.org; research)"
 RATE_LIMIT_SECONDS = 1.5
@@ -48,6 +49,21 @@ def parse_tg_page(html: str, channel: str) -> list[dict]:
 
 def oldest_message_id(posts: list[dict]) -> int | None:
     return min((p["message_id"] for p in posts), default=None)
+
+
+def select_posts(posts, keywords, cutoff_ts):
+    kept = []
+    for p in posts:
+        pub = p.get("published_at_utc", "")
+        if pub:
+            try:
+                if datetime.fromisoformat(pub).timestamp() < cutoff_ts:
+                    continue
+            except ValueError:
+                pass
+        if matches_keywords(p.get("text", ""), keywords):
+            kept.append(p)
+    return kept
 
 
 def _cache_path(cache_dir: str, channel: str, day: str, before: int | None) -> str:
@@ -105,9 +121,7 @@ def collect_telegram(cfg: Config, out_dir: str = "data/raw",
                 break  # no progress -> stop
             before = oldest
 
-        rows = [p for p in collected.values()
-                if not p["published_at_utc"]
-                or datetime.fromisoformat(p["published_at_utc"]).timestamp() >= cutoff]
+        rows = select_posts(list(collected.values()), cfg.keywords, cutoff)
         rows.sort(key=lambda p: p["message_id"])
         path = os.path.join(out_dir, f"telegram_{channel}_{now:%Y-%m-%d}.jsonl")
         write_jsonl(path, rows)

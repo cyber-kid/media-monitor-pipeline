@@ -9,11 +9,7 @@ import feedparser
 
 from monitor.config import Config
 from monitor.models import write_jsonl
-
-
-def matches_keywords(text: str, keywords: list[str]) -> bool:
-    hay = (text or "").casefold()
-    return any(k.casefold() in hay for k in keywords)
+from monitor.textnorm import matches_keywords
 
 
 def _source_name(feed_url: str) -> str:

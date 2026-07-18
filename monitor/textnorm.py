@@ -37,6 +37,21 @@ def text_hash(text: str) -> str:
     return hashlib.sha256(comparison_text(text).encode("utf-8")).hexdigest()
 
 
+def matches_keywords(text: str, keywords: list[str]) -> bool:
+    hay = text or ""
+    for kw in keywords:
+        kw = (kw or "").strip()
+        if not kw:
+            continue
+        # collapse internal whitespace in the keyword into a flexible \s+ matcher
+        parts = [re.escape(tok) for tok in kw.split()]
+        pattern = r"\s+".join(parts)
+        # (?<!\w) / (?!\w) give Unicode-aware word boundaries around the whole keyword
+        if re.search(rf"(?<!\w){pattern}(?!\w)", hay, re.IGNORECASE | re.UNICODE):
+            return True
+    return False
+
+
 def exact_pairs(records: list[Record]) -> list[tuple[int, int]]:
     pairs: list[tuple[int, int]] = []
     by_url: dict[str, list[int]] = {}

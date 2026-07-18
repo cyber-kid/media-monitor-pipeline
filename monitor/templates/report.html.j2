@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Media Monitor — {{ brand }}</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem; color: #1a1a1a; }
+  h1 { margin-bottom: 0; } .sub { color: #666; margin-top: .2rem; }
+  .cards { display: flex; gap: 1rem; margin: 1.5rem 0; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.5rem; }
+  .card .n { font-size: 2rem; font-weight: 700; }
+  .bar { height: 14px; background: #4a7; display: inline-block; border-radius: 3px; }
+  .bar.neg { background: #d55; } .bar.neu { background: #bbb; } .bar.pos { background: #4a7; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 2rem; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #eee; vertical-align: top; }
+  section { margin-bottom: 2rem; } .note { color: #666; font-size: .9rem; }
+</style>
+</head>
+<body>
+  <h1>Media Monitor — {{ brand }}</h1>
+  <p class="sub">Total mentions vs. unique stories, per-cluster sentiment, and top spread.</p>
+
+  <div class="cards">
+    <div class="card"><div class="n">{{ total_mentions }}</div><div>total mentions</div></div>
+    <div class="card"><div class="n">{{ unique_stories }}</div><div>unique stories (clusters)</div></div>
+  </div>
+
+  <section>
+    <h2>Mentions by day</h2>
+    <table><tr><th>Day</th><th>Count</th><th></th></tr>
+    {% for row in by_day %}
+      <tr><td>{{ row.day }}</td><td>{{ row.count }}</td>
+      <td><span class="bar" style="width: {{ row.count * 12 }}px"></span></td></tr>
+    {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>Mentions by source</h2>
+    <table><tr><th>Source</th><th>Count</th></tr>
+    {% for row in by_source %}<tr><td>{{ row.source }}</td><td>{{ row.count }}</td></tr>{% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>Sentiment distribution</h2>
+    <p class="note">Primary chart is <strong>per cluster</strong> (one story = one vote), so reprints don't skew it. Raw per-mention counts shown alongside.</p>
+    <table>
+      <tr><th>Label</th><th>Per cluster</th><th>Raw (per mention)</th></tr>
+      {% for label in ["positive", "neutral", "negative"] %}
+      <tr>
+        <td>{{ label }}</td>
+        <td><span class="bar {{ 'pos' if label=='positive' else 'neg' if label=='negative' else 'neu' }}"
+             style="width: {{ sentiment_per_cluster[label] * 16 }}px"></span> {{ sentiment_per_cluster[label] }}</td>
+        <td>{{ sentiment_raw[label] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>Top 5 most notable (by cluster spread)</h2>
+    <table><tr><th>Spread</th><th>Source</th><th>Sentiment</th><th>Text</th></tr>
+    {% for m in top5 %}
+      <tr><td>{{ m.cluster_size }}</td><td>{{ m.source_type }}</td><td>{{ m.sentiment }}</td>
+      <td>{% if m.url %}<a href="{{ m.url }}">{{ m.text }}</a>{% else %}{{ m.text }}{% endif %}</td></tr>
+    {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>Sentiment evaluation</h2>
+    {% if agreement %}
+      <p>Classifier vs. {{ agreement.n }} hand-labeled gold mentions:
+         <strong>{{ '%.0f' | format(agreement.accuracy * 100) }}%</strong> agreement,
+         Cohen's κ = <strong>{{ '%.2f' | format(agreement.cohen_kappa) }}</strong>.</p>
+    {% else %}
+      <p class="note">No eval file found (run the eval stage after hand-labeling gold).</p>
+    {% endif %}
+  </section>
+</body>
+</html>

@@ -16,7 +16,17 @@ def make_gold_template(scored_path: str, out_csv: str, n: int = 30, seed: int = 
     records = read_records(scored_path)
     reps = [r for r in records if r.is_representative] or records
     rng = random.Random(seed)
-    sample = rng.sample(reps, min(n, len(reps)))
+    buckets = {label: [r for r in reps if r.sentiment == label] for label in LABELS}
+    for label in LABELS:
+        rng.shuffle(buckets[label])
+    sample = []
+    total = sum(len(buckets[label]) for label in LABELS)
+    while len(sample) < min(n, total):
+        for label in LABELS:
+            if len(sample) >= n:
+                break
+            if buckets[label]:
+                sample.append(buckets[label].pop(0))
     os.makedirs(os.path.dirname(out_csv) or ".", exist_ok=True)
     with open(out_csv, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["id", "text", "gold_label"])

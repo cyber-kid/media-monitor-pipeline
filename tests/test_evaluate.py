@@ -33,3 +33,36 @@ def test_agreement_computes_accuracy_and_kappa(tmp_path):
     assert res["n"] == 4
     assert abs(res["accuracy"] - 0.75) < 1e-9
     assert "cohen_kappa" in res and "confusion" in res
+
+
+def test_make_gold_template_is_stratified_across_predictions(tmp_path):
+    from monitor.models import Record, write_jsonl
+    import csv as _csv
+    # 20 neutral, 3 positive, 3 negative representatives
+    recs = []
+    for i in range(20):
+        recs.append(Record(id=f"neu{i}", text=f"нейтральний текст {i}", sentiment="neutral",
+                            cluster_id=f"cn{i}", is_representative=True))
+    for i in range(3):
+        recs.append(Record(id=f"pos{i}", text=f"чудова новина {i}", sentiment="positive",
+                            cluster_id=f"cp{i}", is_representative=True))
+    for i in range(3):
+        recs.append(Record(id=f"neg{i}", text=f"жахлива новина {i}", sentiment="negative",
+                            cluster_id=f"cg{i}", is_representative=True))
+    scored = tmp_path / "scored.jsonl"
+    write_jsonl(str(scored), recs)
+    out = tmp_path / "gold_template.csv"
+    from monitor.evaluate import make_gold_template
+    make_gold_template(str(scored), str(out), n=9, seed=0)
+    rows = list(_csv.DictReader(open(out, encoding="utf-8")))
+    assert len(rows) == 9
+    ids = [r["id"] for r in rows]
+    # stratified: all 3 positives and all 3 negatives should be pulled in before neutrals dominate
+    assert sum(1 for i in ids if i.startswith("pos")) == 3
+    assert sum(1 for i in ids if i.startswith("neg")) == 3
+    assert sum(1 for i in ids if i.startswith("neu")) == 3
+    # determinism
+    out2 = tmp_path / "gold_template2.csv"
+    make_gold_template(str(scored), str(out2), n=9, seed=0)
+    rows2 = list(_csv.DictReader(open(out2, encoding="utf-8")))
+    assert [r["id"] for r in rows2] == ids

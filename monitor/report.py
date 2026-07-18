@@ -5,7 +5,7 @@ import os
 from collections import Counter
 
 import pandas as pd
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader
 
 from monitor.config import Config
 from monitor.models import Record, read_records
@@ -52,7 +52,7 @@ def render_report(cfg: Config, scored_path: str = "data/processed/scored.jsonl",
     ctx = build_context(records, cfg.brand, agreement)
 
     env = Environment(loader=FileSystemLoader(_TEMPLATE_DIR),
-                      autoescape=select_autoescape(["html"]))
+                      autoescape=True)
     html = env.get_template("report.html.j2").render(**ctx)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
